@@ -28,8 +28,17 @@
   address { font-style:normal; font-size:14px; line-height:1.7; color:#00551e; }
   footer { background:#fff; border-top:3px solid #00551e; padding:16px; text-align:center; }
   header h3 { margin:14px 0 0; padding-top:12px; border-top:1px solid #cbd5e1; font-size:17px; }
-  .line { white-space:nowrap; font-size:clamp(7px,2.1vw,13px); }
-  footer { padding-left:6px; padding-right:6px; }
+  footer { padding:20px; text-align:left; }
+  footer address { display:grid; grid-template-columns:1.25fr 1fr; gap:10px 16px; font-size:13px; line-height:1.6; }
+  footer address div { display:grid; grid-template-columns:60px minmax(0,1fr); }
+  footer a { color:inherit; text-underline-offset:3px; overflow-wrap:anywhere; }
+  footer a[href^="tel:"] { white-space:nowrap; text-decoration:none; }
+  footer .office { grid-column:1/-1; grid-template-columns:96px 1fr; border-top:1px solid #d5e6d9; padding-top:12px; }
+  @media (max-width:635px) {
+    footer { padding:18px 16px; }
+    footer address { grid-template-columns:1fr; font-size:14px; }
+    footer address div, footer .office { grid-template-columns:92px minmax(0,1fr); }
+  }
   #done h2, #done p { text-align:center; }
   .opts { display:flex; gap:10px; }
   .opts button { margin-top:10px; font-size:15px; }
@@ -56,9 +65,9 @@
   @media screen and (max-width:680px) {
     body { padding:0; }
     .card { border-radius:0; }
-    header h1,.line { white-space:normal; overflow-wrap:anywhere; }
+    header h1 { white-space:normal; overflow-wrap:anywhere; }
     header h1 { font-size:18px; }
-    .line { font-size:13px; }
+
     form { padding:12px 16px 24px; }
     input:not([type=checkbox]),select,textarea { min-width:0; max-width:100%; min-height:46px; }
     #done { padding:10px 0; }
@@ -180,9 +189,11 @@
 
   <footer>
     <address>
-      <span class="line">Phone: 042 37261888 | Website: www.firstnoblestep.com</span><br>
-      <span class="line">Mobile: +92 333 2288877, +92 300 3338911 | Email: support@firstnoblestep.com</span><br>
-      <span class="line">Head Office: 129 CCA-3, Block-X, DHA Phase 7, Lahore</span>
+      <div><b>Phone:</b><a href="tel:+924237261888">042 37261888</a></div>
+      <div><b>Website:</b><a href="https://www.firstnoblestep.com">www.firstnoblestep.com</a></div>
+      <div><b>Mobile:</b><span><a href="tel:+923332288877">+92 333 2288877</a>, <a href="tel:+923003338911">+92 300 3338911</a></span></div>
+      <div><b>Email:</b><a href="mailto:support@firstnoblestep.com">support@firstnoblestep.com</a></div>
+      <div class="office"><b>Head Office:</b><span>129 CCA-3, Block-X, DHA Phase 7, Lahore</span></div>
     </address>
   </footer>
 </div>
