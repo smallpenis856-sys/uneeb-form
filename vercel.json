@@ -1,1 +1,1 @@
-{"buildCommand":"mkdir -p dist && cp index.html dist/","outputDirectory":"dist"}
+{"buildCommand":"mkdir -p dist && cp -r index.html receipt.js vendor dist/","outputDirectory":"dist"}
