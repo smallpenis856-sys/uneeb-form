@@ -114,6 +114,7 @@
     </select>
     <input id="promo" placeholder="Promo Code (optional)" aria-label="Promo code" maxlength="30" style="margin-top:10px">
     <div id="promoMsg"></div>
+    <small>Generate Challan saves your personal details and fee plan as a draft. Submit Registration uploads your documents and completes registration.</small>
     <button type="button" id="generate" hidden>Generate Challan</button>
     <h2>Documents</h2>
     <small>PDF, JPG, PNG ya Word. Har file 5 MB se kam.</small>
@@ -519,7 +520,7 @@ function fail(err) {
 }
 
 // Set to the published Code.gs web app URL after deployment.
-const endpoint = '';
+const endpoint = 'https://script.google.com/macros/s/AKfycbyCg1t4TZpB8HstR65-39VOniIbns1t3AUdk6P2-dWW7ZlUU2nGmijLXhCW0FUfeCSbWg/exec';
 async function send(action,data) {
   const response = await fetch(endpoint, {method:'POST',credentials:'omit',body:JSON.stringify({action,data})});
   if (!response.ok || (await response.json()).ok !== true) throw Error('Save nahi hua. Dobara try karein.');
