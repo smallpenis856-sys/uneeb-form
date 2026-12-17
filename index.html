@@ -137,7 +137,7 @@
     </select>
     <input id="promo" placeholder="Promo Code (optional)" aria-label="Promo code" maxlength="30" style="margin-top:10px">
     <div id="promoMsg"></div>
-    <small>Generate Challan saves your personal details and fee plan as a draft. Submit Registration uploads your documents and completes registration.</small>
+
     <button type="button" id="generate" hidden>Generate Challan</button>
     <h2>Documents</h2>
     <small>PDF, JPG, PNG or Word. Maximum file size: 5 MB per file.</small>
@@ -408,15 +408,23 @@
 var student = null;
 var ACCOUNT = [['Account Title', 'FIRST NOBLE STEP (PRIVATE) LIMITED'], ['Account No.', '3291499000005525'],
   ['IBAN', 'PK03FAYS3291499000005525'], ['Bank', 'Faysal Bank Limited']];
-var PROMOS = { 'UN33BGROUP': 1000 };
+const PROMOS = new Set(['ZAINAB','UN33BGROUP','UMAR','IFTIKHAR']);
 
-function render() {
+function pricing() {
   const fee = Number(document.getElementById('plan').value);
   const code = document.getElementById('promo').value.trim().toUpperCase();
-  const off = PROMOS.hasOwnProperty(code) && PROMOS[code] < fee ? PROMOS[code] : 0;
-  document.getElementById('promoMsg').textContent = code && !off ? 'This promo code is not valid for the selected plan.' : '';
-  const total = fee - off;
   const part = fee === 1000;
+  const percent = PROMOS.has(code) ? 15 : 0;
+  const total = fee * (100 - percent) / 100;
+  const planTotal = part ? 7499 * (100 - percent) / 100 : total;
+  const off = fee * percent / 100;
+  const msg = document.getElementById('promoMsg');
+  msg.style.color = percent ? '#00551e' : '#b91c1c';
+  msg.textContent = !code || !fee ? '' : percent ? '15% off applied. Pay now: Rs. ' + fmtMoney(total) + (part ? ' · Plan total: Rs. ' + fmtMoney(planTotal) : '') : 'Invalid promo code.';
+  return {fee,code,part,total,planTotal,off};
+}
+function render() {
+  const {fee,code,part,total,planTotal,off} = pricing();
   if (document.querySelector("[data-panel=challanPanel]").getAttribute("aria-pressed") === "true") {
     const issue = new Date(), valid = new Date();
     valid.setDate(valid.getDate() + 5);
@@ -425,10 +433,10 @@ function render() {
     document.getElementById('sheet').innerHTML = sheetSVG({
       name: student.fullName, app: student.challanNo, issue: fmtDate(iso(issue)), valid: fmtDate(iso(valid)),
       fee: fmtMoney(fee), total: fmtMoney(total), hasDisc: !!off,
-      discLabel: 'Promo Code (' + code + ')', disc: '- ' + fmtMoney(off),
+      discLabel: '15% off (' + code + ')', disc: '- ' + fmtMoney(off),
       wordsLines: w.lines, wordsFs: w.fs,
       feeLabel: 'Corporate E-Training Program ' + (part ? 'Reservation' : 'Registration') + ' Fee',
-      note: part ? 'Balance Rs. 6,499/- payable within 15 days of batch commencement. Total: Rs. 7,499/-' : ''
+      note: part ? `Balance Rs. ${fmtMoney(planTotal-total)} payable within 15 days of batch commencement. Total: Rs. ${fmtMoney(planTotal)}` : ''
     });
     const sheet = document.getElementById('sheet');
     const full = sheet.querySelector('svg');
@@ -469,7 +477,7 @@ const feePlan = document.getElementById('plan');
 function resetChallan() {
   generate.hidden = !feePlan.value;
   document.getElementById('done').style.display = 'none';
-  document.getElementById('promoMsg').textContent = '';
+  pricing();
   student = null;
 }
 feePlan.addEventListener('change', resetChallan);
