@@ -11,6 +11,6 @@ module.exports = async (req,res) => {
     const result = await response.json();
     return result.ok === true ? res.json({ok:true}) : res.status(422).json({error:'Google Script rejected the save. Check Apps Script Executions and Sheet permissions.'});
   } catch {
-    return res.status(502).json({error:'Google server se confirmation nahi mili. Please check before retrying.'});
+    return res.status(502).json({error:'No confirmation received from Google. Please check before retrying.'});
   }
 };

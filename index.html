@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -86,13 +86,13 @@
     <label>Father’s / Guardian’s Name</label>
     <input name="fatherName" required>
     <label>CNIC / B-Form No.</label>
-    <input name="cnic" required inputmode="numeric" placeholder="12345-1234567-1" pattern="\d{5}-?\d{7}-?\d" title="13 digits likhein">
+    <input name="cnic" required inputmode="numeric" placeholder="12345-1234567-1" pattern="\d{5}-?\d{7}-?\d" title="Enter 13 digits">
     <label>Date of Birth</label>
     <input type="date" name="dob" required>
     <label>Mobile No.</label>
-    <input type="tel" name="mobile" required placeholder="03001234567" pattern="(\+92|0)3\d{2}[\- ]?\d{7}" title="Misal: 03001234567">
+    <input type="tel" name="mobile" required placeholder="03001234567" pattern="(\+92|0)3\d{2}[\- ]?\d{7}" title="Example: 03001234567">
     <label>WhatsApp No.</label>
-    <input type="tel" name="whatsapp" required placeholder="03001234567" pattern="(\+92|0)3\d{2}[\- ]?\d{7}" title="Misal: 03001234567">
+    <input type="tel" name="whatsapp" required placeholder="03001234567" pattern="(\+92|0)3\d{2}[\- ]?\d{7}" title="Example: 03001234567">
     <label>Email Address</label>
     <input type="email" name="email" required>
     <label>Gender</label>
@@ -117,7 +117,7 @@
     <small>Generate Challan saves your personal details and fee plan as a draft. Submit Registration uploads your documents and completes registration.</small>
     <button type="button" id="generate" hidden>Generate Challan</button>
     <h2>Documents</h2>
-    <small>PDF, JPG, PNG ya Word. Har file 5 MB se kam.</small>
+    <small>PDF, JPG, PNG or Word. Maximum file size: 5 MB per file.</small>
     <label>CNIC / B-Form (Front)</label>
     <input type="file" name="cnicFront" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
     <label>CNIC / B-Form (Back)</label>
@@ -138,7 +138,7 @@
   </form>
 
   <div id="done">
-    <h2>✅ Registration kamyab!</h2>
+    <h2>✅ Registration successful!</h2>
 
     <div class="opts">
       <button type="button" data-panel="challanPanel" aria-pressed="false">View Challan</button>
@@ -146,7 +146,7 @@
     </div>
     <div class="panel" id="challanPanel">
       <div id="sheet"></div>
-      <button type="button" id="printBtn">Challan Print / PDF Save karein</button>
+      <button type="button" id="printBtn">Print Challan / Save as PDF</button>
     </div>
     <div class="panel" id="onlinePanel">
       <div class="copy">
@@ -384,7 +384,7 @@ function render() {
   const fee = Number(document.getElementById('plan').value);
   const code = document.getElementById('promo').value.trim().toUpperCase();
   const off = PROMOS.hasOwnProperty(code) && PROMOS[code] < fee ? PROMOS[code] : 0;
-  document.getElementById('promoMsg').textContent = code && !off ? 'Ye promo code is plan par nahi chalta.' : '';
+  document.getElementById('promoMsg').textContent = code && !off ? 'This promo code is not valid for the selected plan.' : '';
   const total = fee - off;
   const part = fee === 1000;
   if (document.querySelector("[data-panel=challanPanel]").getAttribute("aria-pressed") === "true") {
@@ -418,13 +418,13 @@ function render() {
     row.forEach(function (v) { tr.insertCell().textContent = v; });
   });
   document.getElementById('onlineNote').textContent =
-    'Payment ke baad online receipt support@firstnoblestep.com par email karein aur Application # zaroor likhein.';
+    'After payment, email your receipt to support@firstnoblestep.com and include your application number.';
 }
 
 function showPayment(data) {
   form.after(document.getElementById('done'));
   document.querySelector('#done h2').hidden = false;
-  document.querySelector('#done h2').textContent = '✅ Registration kamyab!';
+  document.querySelector('#done h2').textContent = '✅ Registration successful!';
   student = data;
   form.style.display = 'none';
   const done = document.getElementById('done');
@@ -508,13 +508,13 @@ function readFile(file) {
     r.onload = function () {
       resolve({ name: file.name, type: file.type || 'application/octet-stream', data: r.result.split(',')[1] });
     };
-    r.onerror = function () { reject(new Error(file.name + ' parhi nahi ja saki.')); };
+    r.onerror = function () { reject(new Error(file.name + ' could not be read.')); };
     r.readAsDataURL(file);
   });
 }
 
 function fail(err) {
-  msg.textContent = err.message || 'Masla aa gaya, dobara koshish karein.';
+  msg.textContent = err.message || 'Something went wrong. Please try again.';
   btn.disabled = false;
   btn.textContent = 'Submit Registration';
 }
@@ -531,10 +531,10 @@ async function send(action,data) {
       headers:{'Content-Type':direct ? 'text/plain' : 'application/json'}
     });
   } catch {
-    throw Error(direct ? 'Upload confirm nahi hua. Files ka total size 3 MB se kam karke try karein.' : 'Network error. Internet connection check karein.');
+    throw Error(direct ? 'Upload not confirmed. Try again with a combined file size below 3 MB.' : 'Network error. Check your internet connection.');
   }
   const result = await response.json().catch(() => null);
-  if (!response.ok || result?.ok !== true) throw Error(result?.error || 'Save confirm nahi hua. Admin se rabta karein.');
+  if (!response.ok || result?.ok !== true) throw Error(result?.error || 'Unable to confirm that your data was saved. Please contact support.');
 }
 if (!window.google?.script?.run && !endpoint) {
   document.getElementById('notice').hidden = false;
@@ -547,10 +547,10 @@ form.addEventListener('submit', async function (e) {
   const data = { draftKey, files: {} };
   const inputs = Array.from(form.elements).filter(function (el) { return el.name; });
   const tooBig = inputs.find(function (el) { return el.type === 'file' && el.files[0].size > 5 * 1024 * 1024; });
-  if (tooBig) return fail(new Error(tooBig.files[0].name + ' 5 MB se bari hai.'));
+  if (tooBig) return fail(new Error(tooBig.files[0].name + ' exceeds the 5 MB limit.'));
 
   btn.disabled = true;
-  btn.textContent = 'Upload ho raha hai, intezar karein...';
+  btn.textContent = 'Uploading documents. Please wait...';
   try {
     for (const el of inputs) {
       if (el.type === 'file') data.files[el.name] = await readFile(el.files[0]);
