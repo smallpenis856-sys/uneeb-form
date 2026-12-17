@@ -297,11 +297,13 @@
     L(0,338.2756,115,338.2756,.6);         T(0,330.2756,"DATE OF ISSUE",{fill:G});
     L(130,338.2756,W,338.2756,.6);         T(130,330.2756,"VALID TILL",{fill:G});
     L(0,304.2756,W,304.2756,.6);           T(0,296.2756,"STUDENT NAME",{fill:G});
-    L(0,270.2756,W,270.2756,.6);           T(0,262.2756,"APPLICATION #",{fill:G});
+    L(0,270.2756,115,270.2756,.6);           T(0,262.2756,"APPLICATION #",{fill:G});
+    L(130,270.2756,W,270.2756,.6); T(130,262.2756,"CNIC / B-FORM NO.",{fill:G});
     T(1,341.6,d.issue,{fs:8.5,b:1,fit:112});
     T(131,341.6,d.valid,{fs:8.5,b:1,fit:112});
     T(1,307.6,d.name,{fs:9,b:1,fit:W-2});
-    T(1,273.6,d.app,{fs:9,b:1,fit:W-2});
+    T(1,273.6,d.app,{fs:9,b:1,fit:112});
+    T(131,273.6,d.cnic,{fs:9,b:1,fit:112});
 
     /* fee + total boxes */
     if(!d.hasDisc){
@@ -431,7 +433,7 @@ function render() {
     const iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const w = wrapWords(amountWords(total));
     document.getElementById('sheet').innerHTML = sheetSVG({
-      name: student.fullName, app: student.challanNo, issue: fmtDate(iso(issue)), valid: fmtDate(iso(valid)),
+      name: student.fullName, app: student.challanNo, cnic: student.cnic.replace(/^(\d{5})-?(\d{7})-?(\d)$/, "$1-$2-$3"), issue: fmtDate(iso(issue)), valid: fmtDate(iso(valid)),
       fee: fmtMoney(fee), total: fmtMoney(total), hasDisc: !!off,
       discLabel: '15% Discount', disc: '- ' + fmtMoney(off),
       wordsLines: w.lines, wordsFs: w.fs,
@@ -528,7 +530,7 @@ generate.onclick = async function () {
       return;
     } finally { feePlan.disabled = document.getElementById("promo").disabled = generate.disabled = btn.disabled = false; }
   } else if (!fields.fullName.reportValidity() || !fields.address.reportValidity()) return;
-  student = {fullName: fields.fullName.value, challanNo: applicationNo};
+  student = {cnic: fields.cnic.value, fullName: fields.fullName.value, challanNo: applicationNo};
   const done = document.getElementById('done');
   generate.after(done);
   done.querySelector('h2').hidden = true;
@@ -536,6 +538,7 @@ generate.onclick = async function () {
   done.querySelector('[data-panel="challanPanel"]').click();
   done.scrollIntoView();
 };
+form.elements.cnic.addEventListener("input", resetChallan);
 form.elements.fullName.oninput = function () {
   if (student) {
     student.fullName = this.value;
