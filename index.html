@@ -47,6 +47,11 @@
   .proof { margin:18px 0; border:1px solid #00551e; border-radius:8px; background:#f3faf5; padding:14px; font-size:14px; line-height:1.5; }
   .proof strong, .proof a { color:#00551e; overflow-wrap:anywhere; }
   .proof p { margin:6px 0 0; }
+  #thanks { width:min(400px,92vw); border:0; border-radius:18px; padding:30px 24px; text-align:center; color:#1f2937; }
+  #thanks::backdrop { background:rgba(5,32,19,.58); }
+  #thanks h2 { font-size:24px; border:0; margin:14px 0 0; }
+  #thanks p { line-height:1.55; margin:10px 0; }
+  #thanks span { display:inline-block; width:54px; line-height:54px; border-radius:50%; color:#00551e; background:#e1f6e8; font-size:30px; }
   #notice { padding:12px; margin:0; background:#fff6df; line-height:1.45; }
   @media screen and (max-width:680px) {
     body { padding:0; }
@@ -75,6 +80,12 @@
 </style>
 </head>
 <body>
+<dialog id="thanks" aria-labelledby="thanksTitle" aria-describedby="thanksMessage">
+  <span aria-hidden="true">✓</span>
+  <h2 id="thanksTitle">Thank you so much!</h2>
+  <p id="thanksMessage">We’ve received your registration. Our team at First Noble Step will review your application and send you a confirmation within <strong>48 hours</strong>.</p>
+  <button type="button" id="dismissThanks" autofocus>OK</button>
+</dialog>
 <div class="card">
   <header>
     <h1>FIRST NOBLE STEP (PRIVATE) LIMITED</h1>
@@ -430,6 +441,8 @@ function render() {
     'After payment, email your receipt to support@firstnoblestep.com and include your application number.';
 }
 
+const thanks = document.getElementById("thanks");
+document.getElementById("dismissThanks").addEventListener("click", () => thanks.close());
 function showPayment(data) {
   form.after(document.getElementById('done'));
   document.querySelector('#done h2').hidden = false;
@@ -440,6 +453,7 @@ function showPayment(data) {
   done.style.display = 'block';
   render();
   done.scrollIntoView();
+  thanks.showModal();
 }
 const feePlan = document.getElementById('plan');
 function resetChallan() {
