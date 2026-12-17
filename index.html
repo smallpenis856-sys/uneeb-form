@@ -33,10 +33,11 @@
   footer address div + div { margin-top:4px; }
   footer a { color:inherit; text-decoration:none; white-space:nowrap; }
   footer a:hover { text-decoration:underline; }
-  @media (max-width:540px) {
-    footer { padding:14px 8px; }
-    footer i { display:none; }
-    footer address div { flex-direction:column; }
+  footer i { font-style:normal; }
+  @media screen and (max-width:580px) {
+    footer { padding:15px 6px; container-type:inline-size; }
+    footer address { font-size:min(13px,2.53cqw); line-height:1.65; }
+    footer address div { flex-wrap:nowrap; gap:1.15cqw; white-space:nowrap; }
   }
   #done h2, #done p { text-align:center; }
   .opts { display:flex; gap:10px; }
