@@ -61,6 +61,7 @@
     <h3>Corporate E-Training Program<br>Registration Form</h3>
   </header>
 
+    <p id="notice" hidden>Preview only — registration is not available yet. Please do not enter personal details.</p>
   <form id="form">
     <h2>Personal Information</h2>
     <label>Full Name (as per CNIC)</label>
@@ -119,7 +120,7 @@
     <input id="promo" placeholder="Promo Code (optional)" aria-label="Promo code" maxlength="30" style="margin-top:10px">
     <div id="promoMsg"></div>
     <div class="opts">
-      <button type="button" data-panel="challanPanel" aria-pressed="false">Fee Challan</button>
+      <button type="button" data-panel="challanPanel" aria-pressed="false">Generate Challan</button>
       <button type="button" data-panel="onlinePanel" aria-pressed="false">Online Payment</button>
     </div>
     <div class="panel" id="challanPanel">
@@ -365,19 +366,21 @@ function render() {
   document.getElementById('promoMsg').textContent = code && !off ? 'Ye promo code is plan par nahi chalta.' : '';
   const total = fee - off;
   const part = fee === 1000;
-  const issue = new Date(), valid = new Date();
-  valid.setDate(valid.getDate() + 5);
-  const iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const w = wrapWords(amountWords(total));
-  document.getElementById('sheet').innerHTML = sheetSVG({
-    name: student.fullName, app: student.challanNo, issue: fmtDate(iso(issue)), valid: fmtDate(iso(valid)),
-    fee: fmtMoney(fee), total: fmtMoney(total), hasDisc: !!off,
-    discLabel: 'Promo Code (' + code + ')', disc: '- ' + fmtMoney(off),
-    wordsLines: w.lines, wordsFs: w.fs,
-    feeLabel: 'Corporate E-Training Program ' + (part ? 'Reservation' : 'Registration') + ' Fee',
-    note: part ? 'Balance Rs. 6,499/- payable within 15 days of batch commencement. Total: Rs. 7,499/-' : ''
-  });
-  fitAll(document.getElementById('sheet'));
+  if (document.querySelector("[data-panel=challanPanel]").getAttribute("aria-pressed") === "true") {
+    const issue = new Date(), valid = new Date();
+    valid.setDate(valid.getDate() + 5);
+    const iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const w = wrapWords(amountWords(total));
+    document.getElementById('sheet').innerHTML = sheetSVG({
+      name: student.fullName, app: student.challanNo, issue: fmtDate(iso(issue)), valid: fmtDate(iso(valid)),
+      fee: fmtMoney(fee), total: fmtMoney(total), hasDisc: !!off,
+      discLabel: 'Promo Code (' + code + ')', disc: '- ' + fmtMoney(off),
+      wordsLines: w.lines, wordsFs: w.fs,
+      feeLabel: 'Corporate E-Training Program ' + (part ? 'Reservation' : 'Registration') + ' Fee',
+      note: part ? 'Balance Rs. 6,499/- payable within 15 days of batch commencement. Total: Rs. 7,499/-' : ''
+    });
+    fitAll(document.getElementById('sheet'));
+  }
 
   const t = document.getElementById('onlineTable');
   t.textContent = '';
@@ -407,7 +410,8 @@ document.querySelectorAll('[data-panel]').forEach(function (b) {
       x.setAttribute('aria-pressed', on);
       document.getElementById(x.dataset.panel).style.display = on ? 'block' : 'none';
     });
-    fitAll(document.getElementById('sheet'));
+    render();
+    document.getElementById(b.dataset.panel).scrollIntoView({block: "nearest"});
   });
 });
 document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
@@ -433,6 +437,10 @@ function fail(err) {
   btn.textContent = 'Submit Registration';
 }
 
+if (!window.google?.script?.run && location.protocol !== "file:") {
+  document.getElementById("notice").hidden = false;
+  btn.disabled = true;
+}
 form.addEventListener('submit', async function (e) {
   e.preventDefault();
   msg.textContent = '';
