@@ -482,8 +482,8 @@ generate.onclick = async function () {
       if (endpoint) await send('draft',draft);
       else await new Promise((ok,fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).saveDraft(draft));
       draftStatus.textContent = '';
-    } catch {
-      draftStatus.textContent = 'Data save nahi hua. Dobara try karein.';
+    } catch (err) {
+      draftStatus.textContent = err.message;
       return;
     } finally { feePlan.disabled = document.getElementById("promo").disabled = generate.disabled = btn.disabled = false; }
   } else if (!fields.fullName.reportValidity() || !fields.address.reportValidity()) return;
@@ -519,11 +519,22 @@ function fail(err) {
   btn.textContent = 'Submit Registration';
 }
 
-// Set to the published Code.gs web app URL after deployment.
-const endpoint = 'https://script.google.com/macros/s/AKfycbyCg1t4TZpB8HstR65-39VOniIbns1t3AUdk6P2-dWW7ZlUU2nGmijLXhCW0FUfeCSbWg/exec';
+const endpoint = '/api/register';
 async function send(action,data) {
-  const response = await fetch(endpoint, {method:'POST',credentials:'omit',body:JSON.stringify({action,data})});
-  if (!response.ok || (await response.json()).ok !== true) throw Error('Save nahi hua. Dobara try karein.');
+  const body = JSON.stringify({action,data});
+  // Large attachments exceed the Vercel function request limit.
+  const direct = new Blob([body]).size > 4200000;
+  let response;
+  try {
+    response = await fetch(direct ? 'https://script.google.com/macros/s/AKfycbyCg1t4TZpB8HstR65-39VOniIbns1t3AUdk6P2-dWW7ZlUU2nGmijLXhCW0FUfeCSbWg/exec' : endpoint, {
+      method:'POST', credentials:'omit', body,
+      headers:{'Content-Type':direct ? 'text/plain' : 'application/json'}
+    });
+  } catch {
+    throw Error(direct ? 'Upload confirm nahi hua. Files ka total size 3 MB se kam karke try karein.' : 'Network error. Internet connection check karein.');
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result?.ok !== true) throw Error(result?.error || 'Save confirm nahi hua. Admin se rabta karein.');
 }
 if (!window.google?.script?.run && !endpoint) {
   document.getElementById('notice').hidden = false;
