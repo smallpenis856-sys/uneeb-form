@@ -3,6 +3,7 @@ module.exports = async (req,res) => {
   res.setHeader('Cache-Control','no-store');
   if (req.method !== 'POST') return res.status(405).end();
   const body = req.body;
+  if (String(body?.data?.plan) === "3500") body.data.promo = "";
   if (!['draft','submit','supportsScreenshot'].includes(body?.action) || !body.data?.draftKey) return res.status(400).json({ok:false});
   try {
     const response = await fetch(script, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:AbortSignal.timeout(55000)});

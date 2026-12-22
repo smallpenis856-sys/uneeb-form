@@ -405,7 +405,7 @@ const PROMOS = new Set(['ZAINAB','UN33BGROUP','UMAR','IFTIKHAR','HAMDAN']);
 
 function pricing() {
   const fee = Number(document.getElementById('plan').value);
-  const code = document.getElementById('promo').value.trim().toUpperCase();
+  const code = fee === 3500 ? '' : document.getElementById('promo').value.trim().toUpperCase();
   const part = fee === 1000;
   const percent = PROMOS.has(code) ? 15 : 0;
   const total = fee * (100 - percent) / 100;
@@ -468,6 +468,9 @@ function showPayment(data) {
 }
 const feePlan = document.getElementById('plan');
 function resetChallan() {
+  const promo = document.getElementById('promo');
+  promo.hidden = feePlan.value === '3500';
+  if (promo.hidden) promo.value = '';
   generate.hidden = !feePlan.value;
   document.getElementById('done').style.display = 'none';
   pricing();
@@ -499,11 +502,11 @@ const generate = document.getElementById('generate');
 const draftStatus = document.createElement('small');
 draftStatus.setAttribute('role','status');
 generate.after(draftStatus);
-generate.hidden = !feePlan.value;
+resetChallan();
 generate.onclick = async function () {
   if (!feePlan.reportValidity()) return;
   const fields = form.elements;
-  const draft = {draftKey, challanNo: applicationNo, plan: document.getElementById('plan').value, promo: document.getElementById('promo').value};
+  const draft = {draftKey, challanNo: applicationNo, plan: document.getElementById('plan').value, promo: pricing().code};
   if (window.google?.script?.run || endpoint) {
     for (const field of fields) {
       if (field === generate) break;
@@ -598,7 +601,7 @@ form.addEventListener('submit', async function (e) {
     }
     data.challanNo = applicationNo;
     data.plan = document.getElementById("plan").value;
-    data.promo = document.getElementById("promo").value;
+    data.promo = pricing().code;
     if (endpoint) {
       await send('submit',data);
       showPayment(data);
