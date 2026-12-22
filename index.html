@@ -134,6 +134,7 @@
       <option value="" disabled selected>Select Fee Plan</option>
       <option value="5999">Full Payment (One-Time): Rs. 5,999/-</option>
       <option value="1000">Instalment Plan, Seat Reservation: Rs. 1,000/- (Total Rs. 7,499/-)</option>
+      <option value="3500">Early Bird (One-Time): Rs. 3,500/-</option>
     </select>
     <input id="promo" placeholder="Promo Code (optional)" aria-label="Promo code" maxlength="30" style="margin-top:10px">
     <div id="promoMsg"></div>
@@ -439,7 +440,7 @@ function render() {
       fee: fmtMoney(fee), total: fmtMoney(total), hasDisc: !!off,
       discLabel: '15% Discount', disc: '- ' + fmtMoney(off),
       wordsLines: w.lines, wordsFs: w.fs,
-      feeLabel: 'Corporate E-Training Program ' + (part ? 'Reservation' : 'Registration') + ' Fee',
+      feeLabel: 'Corporate E-Training Program ' + (part ? 'Reservation' : fee === 3500 ? 'Early Bird' : 'Registration') + ' Fee',
       note: part ? `Balance Rs. ${fmtMoney(planTotal-total)} payable within 15 days of batch commencement. Total: Rs. ${fmtMoney(planTotal)}` : ''
     });
     const sheet = document.getElementById('sheet');
